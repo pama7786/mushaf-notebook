@@ -209,15 +209,15 @@ body.abar-open .panel{bottom:120px}
 .xres:empty{display:none}
 .xres button{font-size:13px}
 .xres .ar{font-family:var(--qfont, serif);margin-inline-start:6px}
-.mtview{position:fixed;left:0;right:0;top:0;bottom:0;z-index:42;overflow:auto;background:var(--bg);padding:calc(4px + env(safe-area-inset-top,0px)) 14px 300px}
-.mtview .mt-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:980px;margin:0 auto 6px;position:sticky;top:-4px;background:var(--bg);padding:8px 0;z-index:1}
+.mtview{position:fixed;left:0;right:0;top:0;bottom:0;z-index:42;overflow:auto;background:var(--cover);padding:calc(4px + env(safe-area-inset-top,0px)) 14px 300px}
+.mtview .mt-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:980px;margin:0 auto 6px;position:sticky;top:-4px;background:var(--cover);padding:8px 0;z-index:1}
 .mtview .mt-top .on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.mtview #mtBody{max-width:980px;margin:0 auto;font-family:var(--qfont, serif);font-size:22px;line-height:1.9}
+.mtview #mtBody{max-width:900px;margin:0 auto;font-family:var(--qfont, serif);font-size:24px;line-height:2;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 18px 40px -22px rgba(0,0,0,.6);padding:18px 22px 28px}
 .mtview h2{text-align:center;margin:6px 0 0;font-size:28px}.mtview .mt-by{text-align:center;margin:0 0 10px;opacity:.7;font-size:17px}
-.mtview h3{text-align:center;margin:18px 0 6px;font-size:21px;color:var(--accent)}
+.mtview h3{text-align:center;margin:18px auto 8px;font-size:20px;padding:4px 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper-shade)}
 .mt-v{display:grid;grid-template-columns:2.2em 1fr 1fr;gap:2px 22px;padding:4px 10px;border-radius:8px;scroll-margin:120px}
-.mt-n{font-size:15px;opacity:.6;align-self:center;text-align:center}
-.mt-v.exhit{background:color-mix(in srgb,#f5c542 42%,transparent)}
+.mt-n{font-size:15px;align-self:center;text-align:center;width:1.9em;height:1.9em;line-height:1.9em;border-radius:50%;border:1.5px solid var(--rule);opacity:.8}
+.mt-v.exhit{background:color-mix(in srgb,#f5c542 42%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,#f5c542 55%,transparent)}
 @media (max-width:640px){.mt-v{grid-template-columns:2em 1fr}.mt-v .mt-h + .mt-h{grid-column:2;padding-inline-start:1.2em}.mtview #mtBody{font-size:20px}}
 @media (max-width:640px){.xbar .anow{flex-basis:100%}}
 .w.exhit{background:color-mix(in srgb,#f5c542 42%,transparent);border-radius:4px;box-shadow:0 0 0 2px color-mix(in srgb,#f5c542 42%,transparent)}
@@ -666,11 +666,11 @@ canvas.over{z-index:4}
 <div class="abar rbar xbar" id="xbar" hidden>
   <div class="abar-in">
     <span class="rdot" id="xDot" aria-hidden="true"></span>
-    <div class="anow"><b>Find verse</b><span id="xSub" dir="auto">Say a verse, or a line of Tuhfa or Jazariyya, or type it</span></div>
+    <div class="anow"><b>Find verse</b><span id="xSub" dir="auto">Tap Listen and read: Quran, Tuhfa or Jazariyya</span></div>
     <input id="xIn" dir="auto" placeholder="2:255 · Al-Kahf 10 · Tuhfa 12 · words of the ayah or line" aria-label="Verse to find">
     <button class="btn" id="xGo">Find</button>
     <button class="btn play-r" id="xListen">🎙 Listen</button>
-    <button class="btn" id="xMutun" title="Tuhfat al-Atfal and al-Jazariyyah">📜 Mutun</button>
+    <button class="btn" id="xMutun" title="Open Tuhfat al-Atfal and al-Jazariyyah to read. Not needed for finding: Listen finds poem lines by itself.">📜 Mutun</button>
     <div class="rheard" id="xHeard" dir="rtl" aria-live="polite"></div>
     <button class="btn icon" id="xClose" aria-label="Close">✕</button>
     <div class="xres" id="xRes"></div>
@@ -1865,7 +1865,7 @@ const UI_ROWS = [
 ["Choose the time you would like.","اختر الوقت الذي تريده.","Dooro waqtiga aad rabto.","Choisissez l’horaire souhaité.","اپنی پسند کا وقت چنیں۔","İstediğiniz saati seçin.","Pilih waktu yang Anda inginkan.","Chagua muda unaotaka."],
 ['Firebase refused the save. Check that the latest firestore.rules are published in the Firebase console.','رفض Firebase الحفظ. تأكد من نشر أحدث قواعد firestore.rules في لوحة Firebase.','Firebase wuu diiday kaydinta. Hubi in firestore.rules-ka ugu dambeeyay lagu daabacay Firebase console.','Firebase a refusé l’enregistrement. Vérifiez que les dernières règles firestore.rules sont publiées dans la console Firebase.','Firebase نے محفوظ کرنے سے انکار کیا۔ دیکھیں کہ تازہ firestore.rules فائر بیس کنسول میں شائع ہیں۔','Firebase kaydetmeyi reddetti. En son firestore.rules kurallarının Firebase konsolunda yayınlandığını kontrol edin.','Firebase menolak penyimpanan. Pastikan firestore.rules terbaru sudah dipublikasikan di konsol Firebase.','Firebase imekataa kuhifadhi. Hakikisha firestore.rules mpya zimechapishwa kwenye Firebase console.'],
 ["Find verse","ابحث عن آية","Raadi aayad","Trouver un verset","آیت تلاش کریں","Ayet bul","Cari ayat","Tafuta aya"],
-["Say a verse, or a line of Tuhfa or Jazariyya, or type it","قل الآية أو بيتاً من التحفة أو الجزرية، أو اكتبه","Dheh aayad ama bayd Tuxfa ama Jazariyya, ama qor","Dites un verset ou un vers de la Tuhfa ou de la Jazariyya, ou tapez-le","آیت یا تحفہ یا جزریہ کا شعر بولیں، یا لکھیں","Bir ayet ya da Tuhfe veya Cezeriyye'den bir beyit söyleyin veya yazın","Ucapkan ayat atau bait Tuhfah atau Jazariyyah, atau ketik","Sema aya au ubeti wa Tuhfa au Jazariyya, au iandike"],
+["Tap Listen and read: Quran, Tuhfa or Jazariyya","قل الآية أو بيتاً من التحفة أو الجزرية، أو اكتبه","Dheh aayad ama bayd Tuxfa ama Jazariyya, ama qor","Dites un verset ou un vers de la Tuhfa ou de la Jazariyya, ou tapez-le","آیت یا تحفہ یا جزریہ کا شعر بولیں، یا لکھیں","Bir ayet ya da Tuhfe veya Cezeriyye'den bir beyit söyleyin veya yazın","Ucapkan ayat atau bait Tuhfah atau Jazariyyah, atau ketik","Sema aya au ubeti wa Tuhfa au Jazariyya, au iandike"],
 ["← Back to the mushaf","← العودة إلى المصحف","← Ku noqo kitaabka","← Retour au mushaf","← مصحف پر واپس","← Mushafa dön","← Kembali ke mushaf","← Rudi kwenye msahafu"],
 ["📜 Mutun","📜 المتون","📜 Mutuun","📜 Textes (mutun)","📜 متون","📜 Metinler","📜 Matan","📜 Matini"],
 ["Find","ابحث","Raadi","Chercher","تلاش","Bul","Cari","Tafuta"],
@@ -3448,7 +3448,28 @@ function xBuild() {
   MUTUN.forEach((b, m) => b.all.forEach((l, v) => (l.t[0] + ' ' + l.t[1]).split(' ').forEach((w, wi) => { const n = xKey(w); if (n) W.push({m, v, i: wi, n}); })));
   const add = (m, k, j) => { let l = m.get(k); if (!l) m.set(k, l = []); l.push(j); };
   for (let j = 0; j + 1 < W.length; j++) { add(i2, W[j].n + '|' + W[j + 1].n, j); if (j + 2 < W.length) add(i3, W[j].n + '|' + W[j + 1].n + '|' + W[j + 2].n, j); }
-  Object.assign(X, {W, i3, i2});
+  // every word's letters joined into one string, indexed by runs of 4 letters
+  let S = ''; const cw = [];
+  W.forEach((w, j) => { let k = w.n; if (S && k[0] === S[S.length - 1]) k = k.slice(1); S += k; for (let c = 0; c < k.length; c++) cw.push(j); });
+  const c4 = new Map();
+  for (let i = 0; i + 4 <= S.length; i++) { const g = S.substr(i, 4); let l = c4.get(g); if (!l) c4.set(g, l = []); l.push(i); }
+  Object.assign(X, {W, i3, i2, S, cw, c4});
+}
+/* candidates by letters, ignoring where the words were split: [{j, v: share of the heard letters that line up}] best first */
+function xFuzzy(q) {
+  xBuild();
+  let qs = ''; for (const k of q) qs += qs && k[0] === qs[qs.length - 1] ? k.slice(1) : k;
+  if (qs.length < 8) return [];
+  const votes = new Map();
+  for (let i = 0; i + 4 <= qs.length; i++) { const l = X.c4.get(qs.substr(i, 4)); if (!l || l.length > 800) continue; for (const p of l) { const d = p - i; votes.set(d, (votes.get(d) || 0) + 1); } }
+  const tot = qs.length - 3, wordAt = d => X.cw[Math.max(0, Math.min(X.cw.length - 1, d + qs.length - 1))];
+  const sc = [];
+  for (const d of votes.keys()) { let v = 0; for (let e = -3; e <= 3; e++) v += votes.get(d + e) || 0; sc.push({d, v: Math.min(1, v / tot)}); }
+  const near = o => X.pos < 0 ? 0 : Math.abs(wordAt(o.d) - X.pos);
+  sc.sort((a, b) => b.v - a.v || near(a) - near(b) || a.d - b.d);
+  const out = [];
+  for (const o of sc) { if (out.some(x => Math.abs(x.d - o.d) < 10)) continue; out.push(o); if (out.length >= 12) break; }
+  return out.map(o => ({j: wordAt(o.d), v: o.v}));
 }
 const xKey = w => skelAr(w).replace(/(.)\1+/g, '$1');
 const BISM = ['بسم', 'الله', 'الرحمن', 'الرحيم'].map(xKey);
@@ -3552,6 +3573,7 @@ function xFind(text) {
   let hits;
   if (q.length >= 3) hits = xMatch(q).filter((h, i, arr) => h.v >= Math.max(1, arr[0].v - 0.5));
   else { hits = []; for (let j = 0; j + q.length <= X.W.length && hits.length < 30; j++) if (q.every((w, k) => X.W[j + k].n === w)) hits.push({j: j + q.length - 1, v: 1}); }
+  if (!hits.length) { const fz = xFuzzy(q); hits = fz.length && fz[0].v >= 0.35 ? fz.filter(h => h.v >= fz[0].v * 0.85) : []; }
   const seen = new Set(), ay = [];
   for (const h of hits) { const x = xAyahOf(h.j), k = xPk(x); if (!seen.has(k)) { seen.add(k); ay.push(x); } }
   if (!ay.length) { $('#xSub').textContent = 'Not found. Try a few more words.'; xResults([]); return false; }
@@ -3570,11 +3592,13 @@ function xHeard(text) {
   const q = xWords(text).slice(-10);
   if (q.length < 3) return;
   const c = xMatch(q);
-  if (!c.length) return;
-  const top = c[0], second = c[1];
+  let top = c[0], second = c[1];
   // before the first find, wait until one place clearly leads; once following, the nearest place wins ties
-  const lead = !second || second.v < top.v;
-  const sure = X.pos >= 0 ? top.v >= 1 : lead && (top.v >= 2 || (!second && top.v >= 1));
+  let sure = top && (X.pos >= 0 ? top.v >= 1 : (!second || second.v < top.v) && (top.v >= 2 || (!second && top.v >= 1)));
+  if (!sure) {
+    const fz = xFuzzy(q); top = fz[0]; second = fz[1];
+    sure = top && (X.pos >= 0 ? top.v >= 0.3 : top.v >= 0.4 && (!second || second.v <= top.v * 0.75));
+  }
   if (!sure) return;
   X.pos = top.j;
   const x = xAyahOf(top.j);
