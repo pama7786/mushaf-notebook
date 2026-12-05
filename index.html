@@ -209,6 +209,17 @@ body.abar-open .panel{bottom:120px}
 .xres:empty{display:none}
 .xres button{font-size:13px}
 .xres .ar{font-family:var(--qfont, serif);margin-inline-start:6px}
+.mtview{position:fixed;left:0;right:0;top:0;bottom:0;z-index:42;overflow:auto;background:var(--bg);padding:calc(4px + env(safe-area-inset-top,0px)) 14px 300px}
+.mtview .mt-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:980px;margin:0 auto 6px;position:sticky;top:-4px;background:var(--bg);padding:8px 0;z-index:1}
+.mtview .mt-top .on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.mtview #mtBody{max-width:980px;margin:0 auto;font-family:var(--qfont, serif);font-size:22px;line-height:1.9}
+.mtview h2{text-align:center;margin:6px 0 0;font-size:28px}.mtview .mt-by{text-align:center;margin:0 0 10px;opacity:.7;font-size:17px}
+.mtview h3{text-align:center;margin:18px 0 6px;font-size:21px;color:var(--accent)}
+.mt-v{display:grid;grid-template-columns:2.2em 1fr 1fr;gap:2px 22px;padding:4px 10px;border-radius:8px;scroll-margin:120px}
+.mt-n{font-size:15px;opacity:.6;align-self:center;text-align:center}
+.mt-v.exhit{background:color-mix(in srgb,#f5c542 42%,transparent)}
+@media (max-width:640px){.mt-v{grid-template-columns:2em 1fr}.mt-v .mt-h + .mt-h{grid-column:2;padding-inline-start:1.2em}.mtview #mtBody{font-size:20px}}
+@media (max-width:640px){.xbar .anow{flex-basis:100%}}
 .w.exhit{background:color-mix(in srgb,#f5c542 42%,transparent);border-radius:4px;box-shadow:0 0 0 2px color-mix(in srgb,#f5c542 42%,transparent)}
 .rheard{flex:1 1 180px;min-width:0;font-family:var(--f-quran);font-size:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .play-r{background:#e5484d;border-color:#e5484d;color:#fff}
@@ -648,13 +659,18 @@ canvas.over{z-index:4}
   <p class="ablock" id="aBlock" hidden>Claude's page viewer doesn't let recitations play here. Use <strong>quran.com ↗</strong> to listen to this ayah, or open your audio copy of Mushaf Notebook, where every sheikh plays inside the page.</p>
 </div>
 
+<div class="mtview" id="mtView" hidden>
+  <div class="mt-top"><button class="btn" id="mtBack">← Back to the mushaf</button><span class="grow"></span><button class="btn" data-mt="0" dir="rtl">تحفة الأطفال</button><button class="btn" data-mt="1" dir="rtl">المقدمة الجزرية</button></div>
+  <div id="mtBody" dir="rtl"></div>
+</div>
 <div class="abar rbar xbar" id="xbar" hidden>
   <div class="abar-in">
     <span class="rdot" id="xDot" aria-hidden="true"></span>
-    <div class="anow"><b>Find verse</b><span id="xSub">Say the verse, or type it</span></div>
-    <input id="xIn" dir="auto" placeholder="2:255 · Al-Kahf 10 · words of the ayah" aria-label="Verse to find">
+    <div class="anow"><b>Find verse</b><span id="xSub" dir="auto">Say a verse, or a line of Tuhfa or Jazariyya, or type it</span></div>
+    <input id="xIn" dir="auto" placeholder="2:255 · Al-Kahf 10 · Tuhfa 12 · words of the ayah or line" aria-label="Verse to find">
     <button class="btn" id="xGo">Find</button>
     <button class="btn play-r" id="xListen">🎙 Listen</button>
+    <button class="btn" id="xMutun" title="Tuhfat al-Atfal and al-Jazariyyah">📜 Mutun</button>
     <div class="rheard" id="xHeard" dir="rtl" aria-live="polite"></div>
     <button class="btn icon" id="xClose" aria-label="Close">✕</button>
     <div class="xres" id="xRes"></div>
@@ -1849,7 +1865,9 @@ const UI_ROWS = [
 ["Choose the time you would like.","اختر الوقت الذي تريده.","Dooro waqtiga aad rabto.","Choisissez l’horaire souhaité.","اپنی پسند کا وقت چنیں۔","İstediğiniz saati seçin.","Pilih waktu yang Anda inginkan.","Chagua muda unaotaka."],
 ['Firebase refused the save. Check that the latest firestore.rules are published in the Firebase console.','رفض Firebase الحفظ. تأكد من نشر أحدث قواعد firestore.rules في لوحة Firebase.','Firebase wuu diiday kaydinta. Hubi in firestore.rules-ka ugu dambeeyay lagu daabacay Firebase console.','Firebase a refusé l’enregistrement. Vérifiez que les dernières règles firestore.rules sont publiées dans la console Firebase.','Firebase نے محفوظ کرنے سے انکار کیا۔ دیکھیں کہ تازہ firestore.rules فائر بیس کنسول میں شائع ہیں۔','Firebase kaydetmeyi reddetti. En son firestore.rules kurallarının Firebase konsolunda yayınlandığını kontrol edin.','Firebase menolak penyimpanan. Pastikan firestore.rules terbaru sudah dipublikasikan di konsol Firebase.','Firebase imekataa kuhifadhi. Hakikisha firestore.rules mpya zimechapishwa kwenye Firebase console.'],
 ["Find verse","ابحث عن آية","Raadi aayad","Trouver un verset","آیت تلاش کریں","Ayet bul","Cari ayat","Tafuta aya"],
-["Say the verse, or type it","قل الآية أو اكتبها","Dheh aayadda ama qor","Dites le verset ou tapez-le","آیت بولیں یا لکھیں","Ayeti söyleyin veya yazın","Ucapkan ayat atau ketik","Sema aya au iandike"],
+["Say a verse, or a line of Tuhfa or Jazariyya, or type it","قل الآية أو بيتاً من التحفة أو الجزرية، أو اكتبه","Dheh aayad ama bayd Tuxfa ama Jazariyya, ama qor","Dites un verset ou un vers de la Tuhfa ou de la Jazariyya, ou tapez-le","آیت یا تحفہ یا جزریہ کا شعر بولیں، یا لکھیں","Bir ayet ya da Tuhfe veya Cezeriyye'den bir beyit söyleyin veya yazın","Ucapkan ayat atau bait Tuhfah atau Jazariyyah, atau ketik","Sema aya au ubeti wa Tuhfa au Jazariyya, au iandike"],
+["← Back to the mushaf","← العودة إلى المصحف","← Ku noqo kitaabka","← Retour au mushaf","← مصحف پر واپس","← Mushafa dön","← Kembali ke mushaf","← Rudi kwenye msahafu"],
+["📜 Mutun","📜 المتون","📜 Mutuun","📜 Textes (mutun)","📜 متون","📜 Metinler","📜 Matan","📜 Matini"],
 ["Find","ابحث","Raadi","Chercher","تلاش","Bul","Cari","Tafuta"],
 ["🎙 Listen","🎙 استمع","🎙 Dhegayso","🎙 Écouter","🎙 سنیں","🎙 Dinle","🎙 Dengarkan","🎙 Sikiliza"],
 ["■ Stop","■ توقف","■ Jooji","■ Arrêter","■ روکیں","■ Durdur","■ Berhenti","■ Simamisha"],
@@ -3418,12 +3436,16 @@ function dataFile(name) {
 /* ---------------- find verse (exam help) ----------------
    Every word of the Quran is indexed by its consonant skeleton; three words in a row are usually enough to
    pin down an ayah. While listening, the last words heard decide the page, so the page follows the reader. */
+/* Tuhfat al-Atfal (al-Jamzuri) and al-Muqaddimah al-Jazariyyah (Ibn al-Jazari), from Arabic Wikisource */
+const MUTUN = [{"id":"tuhfa","name":"تحفة الأطفال","en":"Tuhfat al-Atfal","by":"سليمان الجمزوري","secs":[{"h":"المقدمة","v":[["يَقُولُ رَاجِي رَحمةِ الْغَفُورِ","دَوْمَاً سُلَيْمَانُ هُوَ الْجَمْزُورِى"],["الْحَمْدُ لِلَّهِ مُصَلِّياً عَلى","مُحَمَدٍ وآلِهِ وَمَنْ تَلاَ"],["وَبَعْدُ هذَا النَّظْمُ لِلْمُرِيدِ","في النُونِ والتَّنْوِينِ وَالْمُدُودِ"],["سَمَّيتُهُ بِتُحفَة الأَطْفَالِ","عَنْ شَيْخِنَا الْمِيهِىِّ ذِي الْكَمالِ"],["أَرْجُو بِه أَنْ يَنْفَعَ الطُّلاَّبَا","وَالأَجْرَ وَالْقَبُولَ وَالثَّوَابا"]]},{"h":"النون الساكنة والتنوين","v":[["لِلنُّونِ إِنْ تَسْكُنْ وَلِلتَّنْوِينِ","أَرْبَعُ أَحْكَامٍ فَخُذْ تَبْيِينِي"],["فَالأَوَّلُ الإظْهَارُ قَبْلَ أَحْرُفِ","لِلْحَلْقِ سِتٍ رُتِّبَتْ فَلتَعْرِفِ"],["هَمْزٌ فَهَاءٌ ثُمَّ عَيْنٌ حَاءُ","مُهْمَلَتَانِ ثُمَّ غَيْنٌ خَاءُ"],["والثَّاني إِدْغَامٌ بِستَّةٍ أَتَتْ","فِي يَرْمَلُونَ عِنْدَهُمْ قَدْ ثَبَتَتْ"],["لَكِنَّهَا قِسْمَانِ قِسْمٌ يُدْغَمَا","فِيهِ بِغُنَّةٍ بِيَنْمُو عُلِمَا"],["إِلاَّ إِذَا كَانَا بِكِلْمَةٍ فَلاَ","تُدْغِمْ كَدُنْيَا ثُمَّ صِنْوَانٍ تَلاَ"],["وَالثَّاني إِدْغَامٌ بِغَيْرِ غُنَّةْ","في اللاَّمِ وَالرَّا ثُمَّ كَرّرَنَّهْ"],["وَّالثَالثُ الإِقْلاَبُ عِنْدَ الْبَاءِ","مِيماً بِغُنَةٍ مَعَ الإِخْفَاءِ"],["وَالرَّابِعُ الإِخْفَاءُ عِنْدَ الْفاضِلِ","مِنَ الحُرُوفِ وَاجِبٌ لِلْفَاضِلِ"],["في خَمْسَةٍ مِنْ بَعْدِ عَشْرٍ رَمْزُهَا","فِي كِلْمِ هذَا البَيْتِ قَدْ ضَمَّنْتُهَا"],["صِفْ ذَا ثَنَا كَمْ جَادَ شَخْصٌ قَدْ سمَا","دُمْ طَيَّباً زِدْ فِي تُقَىً ضَعْ ظَالِمَا"]]},{"h":"الميم والنون المشددتين","v":[["وَغُنَّ مِيماً ثُمَّ نُوناً شُدِّدَا","وَسَمِّ كُلاً حَرْفَ غُنَّةٍ بَدَا"]]},{"h":"الميم الساكنة","v":[["وَالِميمُ إِنْ تَسْكُنْ تَجِى قَبْلَ الْهِجَا","لاَ أَلفٍ لَيِّنَةٍ لِذِى الْحِجَا"],["أَحْكَامُهَا ثَلاَثَةٌ لِمَنْ ضَبَطْ","إِخْفَاءٌ ادْغَامٌ وَإِظْهَارٌ فَقَطْ"],["فَالأَوَّلُ الإِخْفَاءُ عِنْدَ الْبَاءِ","وَسَمِّهِ الشَّفْوِىَّ لِلْقُرَّاءِ"],["وَالثَّانى إِدْغَامٌ بِمِثْلِهَا أَتَى","وَسَمِّ إدغاماً صَغِيراً يَا فَتَى"],["وَالثَّالِثُ الإِظْهَارُ فِى الْبَقِيَّةْ","مِنْ أَحْرُفٍ وَسَمِّهَا شَفْوِيَّهْ"],["وَاحْذَرْ لَدَى وَاوٍ وَفَا أَنْ تَخْتَفىِ","لِقُرْبِهَا وَلاتحادِ فَاعْرِفِ"]]},{"h":"لام آل ولام الفعل","v":[["لِلاَمِ أَلْ حَالاَنِ قَبْلَ الأَحْرُفِ","أُولاَهُمَا إِظْهَارُهَا فَلْتَعْرِفِ"],["قَبْلَ ارْبَعٍ مَعْ عَشْرَةٍ خُذْ عِلْمَهُ","مِنَ ابْغِ حَجَّكَ وَخَفْ عَقِيمهُ"],["ثَانِيهِمَا إِدْغَامُهَا فى أَرْبَعٍ","وَعَشْرَةٍ أَيْضاً وَرَمْزَهَا فَعِ"],["طِبْ ثُمَّ صِلْ رُحْمَاً تَفُزْ ضِفْ ذَا نِعَم","دَعْ سُوءَ ظَنٍ زُرْ شَرِيفَاً لِلْكَرَم"],["وَاللاَّمَ الاُولَى سَمِّهَا قَمْرِيَّهْ","وَاللاَّمَ الاُخْرىَ سَمِّهَا شَمْسِيَّهْ"],["وأظْهِرَنَّ لاَمَ فِعْلٍ مُطْلَقاً","فى نَحْوِ قُلْ نَعَمْ وَقُلْنَا وَالْتَقَى"]]},{"h":"المثلين والمتقاربين والمتجانسين","v":[["إِنْ فِي الصِّفَاتِ وَالمَخَارِجِ اتَّفَقْ","حَرْفَانِ فَالْمِثْلاَنِ فِيهِمَا أَحَقْ"],["وَإِنْ يَكُونَا مَخْرَجا ًتَقَارَبَا","وَفي الصِّفَاتِ اخْتَلَفَا يُلَقَّبَا"],["مُتْقَارِبَيْنِ أَوْ يَكُونَا اتَّفَقَا","فِي مَخْرَجٍ دُونَ الصِّفَاتِ حُقِّقَا"],["بِالْمُتَجَانِسَيْنِ ثُمَّ إِنْ سَكَنْ","أَوَّلُ كُلٍّ فَالصَّغِيرَ سَمِّيَنْ"],["أَوْ حُرِّكَ الحَرْفَانِ فى كُلٍّ فَقُلْ","كُلٌّ كَبِيرُ وافْهَمَنْهُ بِالْمُثُلْ"]]},{"h":"أقسام المد","v":[["وَالمَدُّ أَصْلِىُّ وَ فَرْعِىٌّ لَهُ","وَسَمِّ أَوَّلاً طَبِيعِيّاً وَهُو"],["مَالاَ تَوَقُّفٌ لَهُ عَلى سَبَبْ","وَلابِدُونِهِ الحُرُوفُ تُجْتَلَبْ"],["بلْ أَىُّ حَرْفٍ غَيْرُ هَمْزٍ أَوْ سُكُونْ","جَا بَعْدَ مَدٍّ فَالطَّبِيِعىَّ يَكُونْ"],["وَالآخَرُ الْفَرْعِىُّ مَوْقُوفٌ عَلي","سَبَبْ كَهَمْزٍ أَوْ سُكُونٍ مُسْجَلاً"],["حُرُوفُهُ ثَلاَثَةٌ فَعِيهَا","مِنْ لَفْظِ وَاىٍ وَهْىَ فى نُوحِيهَا"],["وَالكَسْرُ قَبْلَ الْيَا وَقَبْلَ الْواوِ ضَمْ","شَرْطٌ وَفَتْحٌ قَبْلَ أَلفٍ يُلْتَزَمْ"],["وَاللِّينُ مِنْهَا الْيَا وَوَاوٌ سَكَنَا","إِنِ انْفِتَاحٌ قَبْلَ كُلٍّ أُعْلِنَا"]]},{"h":"أحكام المد","v":[["لِلْمَدِّ أَحْكَامٌ ثَلاَثَةٌ تَدُومْ","وَهْيَ الْوُجُوبُ وَالْجَوَازُ وَاللُّزُومْ"],["فَوَاجِبٌ إِنْ جَاءَ هَمْزٌ بَعْدَ مَدْ","فِي كِلْمَةٍ وَذَا بِمُتَّصْلٍ يُعَدْ"],["وَجَائزٌ مَدٌ وَقَصْرٌ إِنْ فُصِل","كُلٌّ بِكِلْمَةٍ وَهَذَا المُنْفَصِلْ"],["وَمِثْلُ ذَا إِنْ عَرَضَ السُّكُونُ","وَقْفَاً كَتَعْلَمُونَ نَسْتَعِينُ"],["أَوْ قُدِّمَ الْهَمْزُ عَلَي المَدِّ وَذَا","بَدَلْ كَآمَنُوا وَإِيَماناً خُذَا"],["وَلاَزِمٌ إِنِ السُّكُونُ أُصِّلاَ","وَصْلاَ وَوَقْفاً بَعْدَ مَدٍّ طُوّلاَ"]]},{"h":"أقسام المد اللازم","v":[["أَقْسَامُ لاَزِمٍ لَدَيهم أَرْبَعَةْ","وَتِلْكَ كِلْمِيُّ وَحَرْفِيٌّ مَعَهْ"],["كِلاَهُمَا مُخَفَّفٌ مُثَقَّلُ","فَهَذِهِ أَرْبَعَةٌ تُفَصَّلُ"],["فَإِنْ بِكِلْمَةٍ سُكُونٌ اجْتَمَعْ","مَعْ حَرْفِ مَدٍّ فَهْوَ كِلْمِيُّ وَقَعْ"],["أَوْ في ثُلاَثِيِّ الحُرُوفِ وُجِدَا","وَالمَدُّ وَسْطُهُ فَحَرْفِيٌّ بَدَا"],["كِلاَهُمَا مُثَقّلٌ إِنْ أُدْغِمَا","مَخَفَّفٌ كُلُّ إِذَا لَمْ يُدْغَمَا"],["وَاللاَّزِمُ الْحَرفِيُّ أَوَّلَ السُّوَرْ","وُجُودُهُ وَفِي ثَمَانٍ انحَصَرْ"],["يَجْمَعُهَا حُرُوفُ كَمْ عَسَلْ نَقَصْ","وَعَيْنُ ذُو وَجْهَيْنِ والطُّولُ أَخَصْ"],["وَمَا سِوَي الحَرْفِ الثُّلاَثِي لاَ أَلِفْ","فَمُدُّه مَدّاً طَبِيعِيَّا أُلِفْ"],["وَذَاكَ أَيْضاً فِي فَوَاتِحِ السُّوَرْ","فِي لَفْظِ حَيٍّ طَاهِرٍ قَدِ انْحَصَرْ"],["وَيَجْمَعُ الْفَوَاتِحَ الأَرْبَعْ عَشَرْ","صِلْهُ سُحَيْراً مَنْ قَطَعْك ذَا اشْتَهَرْ"]]},{"h":"الخاتمة","v":[["وَتَمَّ ذَا النَّظْمُ بِحَمْدِ اللَّهِ","عَلَى تَمَامِهِ بِلاَ تَنَاهِى"],["أَبْيَاتُهُ نَدٌّ بَداَ لِذِى النُّهَى","تَارِيخُهُ بُشْرَى لِمَنْ يُتْقِنُهَا"],["ثُمَّ الصَّلاَةُ وَالسَّلاَمُ أَبَداَ","عِلى خِتَامِ الأَنْبِيَاءِ أَحْمَدَا"],["وَالآلِ وَالصَّحْبِ وَكُلِّ تَابِعِ","وَكُلِّ قَارِئٍ وكُلِّ سَامِعِ"]]}]},{"id":"jaz","name":"المقدمة الجزرية","en":"Al-Jazariyyah","by":"ابن الجزري","secs":[{"h":"المقدمة","v":[["يقول راجي عفو رب سامع","محمد بن الجزري الشافعي"],["الحمد لله وصلى الله","على نبيه ومصطفاه"],["محمد وآله وصحبه","ومقرئ القرآن مع محبه"],["وبعد إن هذه مقدمه","فيما على قارئه أن يعلمه"],["إذ واجب عليهم محتم","قبل الشروع أولا أن يعلموا"],["مخارج الحروف والصفات","ليلفظوا بأفصح اللغات"],["محرري التجويد والمواقف","وما الذي رسم في المصاحف"],["من كل مقطوع وموصول بها","وتاء أنثى لم تكن تكتب بها"]]},{"h":"باب مخارج الحروف","v":[["مخارج الحروف سبعة عشر","على الذي يختاره من اختبر"],["فألف الجوف وأختاها وهي","حروف مد للهواء تنتهي"],["ثم لأقصى الحلق همز هاء","ثم لوسطه فعين حاء"],["أدناه غين خاؤها والقاف","أقصى اللسان فوق ثم الكاف"],["أسفل والوسط فجيم الشين يا","والضاد من حافته إذ وليا"],["لاضراس من أيسر أو يمناها","واللام أدناها لمنتهاها"],["والنون من طرفه تحت اجعلوا","والرا يدانيه لظهر أدخل"],["والطاء والدال وتا منه ومن","عليا الثنايا والصفير مستكن"],["من طرفيهما ومن بطن الشفة","فالفا مع اطراف الثنايا المشرفة"],["للشفتين الواو باء ميم","وغنة مخرجها الخيشوم"]]},{"h":"صفات الحروف","v":[["صفاتها جهر ورخو مستفل","منفتح مصمتة والضد قل"],["مهموسها فحثه شخص سكت","شديدها لفظ أجد قط بكت"],["وبين رخو والشديد لن عمر","وسبع علو خص ضغط قظ حصر"],["وصاد ضاد طاء ظاء مطبقة","وفر من لب الحروف المذلقة"],["صفيرها صاد وزاي سين","قلقلة قطب جد واللين"],["واو وياء سكنا وانفتحا","قبلهما والانحراف صححا"],["في اللام والرا وبتكرير جعل","وللتفشي الشين ضادا استطل"]]},{"h":"باب معرفة التجويد","v":[["والأخذ بالتجويد حتم لازم","من لم يجود القرآن آثم"],["لأنه به الإله أنزلا","وهكذا منه إلينا وصلا"],["وهو أيضا حلية التلاوة","وزينة الأداء والقراءة"],["وهو إعطاء الحروف حقها","من صفة لها ومستحقها"],["ورد كل واحد لأصله","واللفظ في نظيره كمثله"],["مكملا من غير ما تكلف","باللطف في النطق بلا تعسف"],["وليس بينه وبين تركه","سوى رياضة امرئ بفكه"]]},{"h":"باب الترقيق","v":[["فرققن مستفلا من أحرف","وحاذرن تفخيم لفظ الألف"]]},{"h":"باب استعمال الحروف","v":[["وهمز الحمد أعوذ اهدنا","ألله ثم لام لله لنا"],["وليتلطف وعلى الله ولا الض","والميم من مخمصة ومن مرض"],["وباء برق باطل بهم بذي","فاحرص على الشدة والجهر الذي"],["فيها وفي الجيم كحب الصبر","ربوة اجتثت وحج الفجر"],["وبينن مقلقلا إن سكنا","وإن يكن في الوقف كان أبينا"],["وحاء حصحص أحطت الحق","وسين مستقيم يسطوا يسقوا"]]},{"h":"باب الراءات","v":[["ورقق الراء إذا ما كسرت","كذاك بعد الكسر حيث سكنت"],["إن لم تكن من قبل حرف استعلا","أو كانت الكسرة ليست أصلا"],["والخلف في فرق لكسر يوجد","وأخف تكريرا إذا تشدد"]]},{"h":"باب اللامات","v":[["وفخم اللام من اسم الله","عن فتح اوضم كعبد الله"],["وحرف الاستعلاء فخم واخصصا","الاطباق أقوى نحو قال والعصا"],["وبين الاطباق من أحطت مع","بسطت والخلف بنخلقكم وقع"],["واحرص على السكون في جعلنا","أنعمت والمغضوب مع ضللنا"],["وخلص انفتاح محذورا عسى","خوف اشتباهه بمحظورا عصى"],["وراع شدة بكاف وبتا","كشرككم وتتوفى فتنتا"],["وأولي مثل وجنس إن سكن","أدغم كقل رب وبل لا وأبن"],["في يوم مع قالوا وهم وقل نعم","سبحه لا تزغ قلوب فالتقم"]]},{"h":"باب الضاد والظاء","v":[["والضاد باستطالة ومخرج","ميز من الظاء وكلها تجي"],["في الظعن ظل الظهر عظم الحفظ","أيقظ وانظر عظم ظهر اللفظ"],["ظاهر لظى شواظ كظم ظلما","أغلظ ظلام ظفر انتظر ظما"],["أظفر ظنا كيف جا وعظ سوى","عضين ظل النحل زخرف سوا"],["فظلت ظلتم وبروم ظلوا","كالحجر ظلت شعرا نظل"],["يظللن محظورا مع المحتظر","وكنت فظا وجميع النظر"],["إلا بويل وهل وأولى ناضره","والغيظ لا الرعد وهود قاصره"],["والحظ لا الحض على الطعام","وفي ضنين الخلاف سامي"],["وإن تلاقيا البيان لازم","أنقض ظهرك يعض الظالم"],["واضطر مع وعظت مع أفضتم","وصف ها جباههم عليهم"],["وأظهر الغنة من نون","ومن ميم إذا ما شددا وأخفين"],["الميم إن تسكن بغنة عند الباء","على المختار من أهل الأداء"],["وأظهرنها عند باقي الأحرف","واحذر لدى واو وفا أن تختفي"]]},{"h":"باب النون الساكنة والتنوين","v":[["وحكم تنوين ونون يلفى","اظهار ادغام وقلب إخفا"],["فعند حرف الحلق أظهر وادغم","في اللام والرا لا بغنة لزم"],["وأدغمن بغنة في يومن","إلا بكلمة كدنيا عنونوا"],["والقلب عند البا بغنة كذا","إخفا لدى باقي الحروف أخذا"]]},{"h":"باب المد والقصر","v":[["والمد لازم وواجب أتى","وجائز وهو وقصر ثبتا"],["فلازم إن جاء بعد حرف مد","ساكن حالين وبالطول يمد"],["وواجب إن جاء قبل همزة","متصلا إن جمعا بكلمة"],["وجائز إذا أتى منفصلا","أو عرض السكون وقفا مسجلا"]]},{"h":"باب الوقف على أواخر الكلم","v":[["وبعد تجويدك للحروف","لا بد من معرفة الوقوف"],["والابتداء وهي تنقسم إذن","ثلاثة تام وكاف وحسن"],["وهي لما تم فإن لم يوجد","تعلق أوكان معنى فابتدي"],["فالتام فالكافي ولفظا فامنعن","إلا رؤوس الآي جوز فالحسن"],["وغير ما تم قبيح وله","يوقف مضطرا ويبدا قبله"],["وليس في القرآن من وقف وجب","ولا حرام غير ما له سبب"]]},{"h":"باب المقطوع والموصول والتاء","v":[["واعرف لمقطوع وموصول وتا","في مصحف الإمام فيما قد أتى"],["فاقطع بعشر كلمات أن لا","مع ملجأ ولا إله إلا"],["وتعبدوا ياسين ثاني هود لا","يشركن تشرك يدخلن تعلوا على"],["أن لا يقولوا لا إله إن ما","بالرعد كالمفتوح صل وعن ما"],["نهوا اقطعوا من ما بروم والنسا","خلف المنافقين أم من أسسا"],["فصلت النسا وذبح حيث ما","وأن لم المفتوح كسر إن ما"],["الانعام والمفتوح يدعون معا","وخلف الانفال ونحل وقعا"],["وكل ما سألتموه واختلف","ردوا كذا قل بئسما والوصل صف"],["خلفتموني واشتروا في ما","اقطعا أوحي أفضتم اشتهت نبلوا معا"],["ثاني فعلن وقعت روم كلا","تنزيل شعراء وغيرها صلا"],["فأينما كالنحل صل ومختلف","في الشعرا الاحزاب والنسا وصف"],["وصل فإلم هود ألن نجعلا","نجمع كيلا تحزنوا تأسوا على"],["حج عليك حرج وقطعهم","عن من يشاء من تولى يوم هم"],["ومال هذا والذين هؤلا","تحين في الإمام وصلا وقيل لا"],["كالوهم أو وزنوهم صل","كذا من أل ويا وها لا تفصل"]]},{"h":"باب هاء التأنيث التي رسمت تاء","v":[["ورحمتا الزخرف بالتا زبره","الاعراف روم هود كاف البقرة"],["نعمتها ثلاث نحل ابرهم","معا أخيرات عقود الثان هم"],["لقمان ثم فاطر كالطور","عمران لعنت بها والنور"],["وامرأت يوسف عمران القصص","تحريم معصيت بقد سمع يخص"],["شجرت الدخان سنت فاطر","كلا والانفال وحرف غافر"],["قرت عين جنت في وقعت","فطرت بقيت وابنت وكلمت"],["أوسط الأعراف وكل مااختلف","جمعا وفردا فيه بالتاء عرف"]]},{"h":"باب همز الوصل","v":[["وابدأ بهمز الوصل من فعل بضم","إن كان ثالث من الفعل يضم"],["واكسره حال الكسر والفتح وفي","الاسماء غير اللام كسرها وفي"],["ابن مع ابنة امرئ واثنين","وامرأة واسم مع اثنتين"],["وحاذر الوقف بكل الحركة","إلا إذا رمت فبعض حركة"],["إلا بفتح أو بنصب وأشم","إشارة بالضم في رفع وضم"]]},{"h":"خاتمة","v":[["وقد تقضى نظمي المقدمة","مني لقارئ القرآن تقدمة"],["والحمد لله لها ختام","ثم الصلاة بعد والسلام"],["على النبي المصطفى محمدا","وآله وصحبه ذوي الهدى"],["أبياتها قاف وزاي بالعدد","من يحسن التجويد يظفر بالرشد"]]}]}];
+MUTUN.forEach(b => { b.all = []; b.secs.forEach((sc, si) => sc.v.forEach(t => b.all.push({si, t}))); });
 const X = { on: false, rec: null, W: null, i3: null, i2: null, pos: -1, cur: null, t: 0, finals: '', err: '' };
 const AR_DIGITS = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 function xBuild() {
   if (X.W) return;
   const W = [], i3 = new Map(), i2 = new Map();
   for (let su = 1; su <= 114; su++) Q.a[su - 1].forEach((t, ai) => t.split(' ').forEach((w, wi) => { const n = xKey(w); if (n) W.push({s: su, a: ai + 1, i: wi, n}); }));
+  MUTUN.forEach((b, m) => b.all.forEach((l, v) => (l.t[0] + ' ' + l.t[1]).split(' ').forEach((w, wi) => { const n = xKey(w); if (n) W.push({m, v, i: wi, n}); })));
   const add = (m, k, j) => { let l = m.get(k); if (!l) m.set(k, l = []); l.push(j); };
   for (let j = 0; j + 1 < W.length; j++) { add(i2, W[j].n + '|' + W[j + 1].n, j); if (j + 2 < W.length) add(i3, W[j].n + '|' + W[j + 1].n + '|' + W[j + 2].n, j); }
   Object.assign(X, {W, i3, i2});
@@ -3446,9 +3468,32 @@ function xMatch(q) {
   return [...votes.entries()].sort((a, b) => b[1] - a[1] || near(a[0]) - near(b[0]) || a[0] - b[0]).slice(0, 12)
     .map(([st, v]) => ({j: Math.max(0, Math.min(X.W.length - 1, st + q.length - 1)), v}));
 }
-function xAyahOf(j) { const w = X.W[j]; return {s: w.s, a: w.a}; }
+function xAyahOf(j) { const w = X.W[j]; return w.m != null ? {m: w.m, v: w.v} : {s: w.s, a: w.a}; }
+const xPk = x => x.m != null ? 'm' + x.m + ':' + x.v : x.s + ':' + x.a;
 function xLabel(s, a) { return `${Q.s[s - 1][1]} ${s}:${a}`; }
+function xPlaceLabel(x) { return x.m != null ? `${MUTUN[x.m].name} · البيت ${AR(x.v + 1)}` : xLabel(x.s, x.a); }
+/* the poems' reader view */
+function mtRender(m) {
+  const b = MUTUN[m]; X.mtBook = m;
+  let n = 0;
+  $('#mtBody').innerHTML = `<h2>${esc(b.name)}</h2><p class="mt-by">${esc(b.by)}</p>` + b.secs.map(sc => (sc.h ? `<h3>${esc(sc.h)}</h3>` : '') +
+    sc.v.map(t => `<div class="mt-v" data-v="${n}"><span class="mt-n">${AR(++n)}</span><span class="mt-h">${esc(t[0])}</span><span class="mt-h">${esc(t[1])}</span></div>`).join('')).join('');
+  document.querySelectorAll('#mtView [data-mt]').forEach(e => e.classList.toggle('on', +e.dataset.mt === m));
+}
+function mtOpen(m) { if (X.mtBook !== m || !$('#mtBody').innerHTML) mtRender(m); $('#mtView').hidden = false; }
+function mtHide() { $('#mtView').hidden = true; }
+function mtShow(m, v) {
+  X.cur = {m, v};
+  mtOpen(m);
+  const b = MUTUN[m], sc = b.secs[b.all[v].si];
+  $('#xSub').textContent = `${b.name} · البيت ${AR(v + 1)}${sc.h ? ' · ' + sc.h : ''}`;
+  $('#mtBody').querySelectorAll('.mt-v.exhit').forEach(e => e.classList.remove('exhit'));
+  const el = $('#mtBody').querySelector(`.mt-v[data-v="${v}"]`);
+  if (el) { el.classList.add('exhit'); el.scrollIntoView({block: 'center', behavior: 'smooth'}); }
+}
 function xShow(s, a, quiet) {
+  if (typeof s === 'object') { const x = s; quiet = a; if (x.m != null) return mtShow(x.m, x.v); s = x.s; a = x.a; }
+  mtHide();
   X.cur = {s, a};
   const p = Q.p[s - 1][a - 1];
   if (!visible().includes(p)) goto(p, true);
@@ -3458,7 +3503,7 @@ function xShow(s, a, quiet) {
 function xMark(scroll) {
   if (!book) return;
   book.querySelectorAll('.w.exhit').forEach(e => e.classList.remove('exhit'));
-  if (!X.cur || $('#xbar').hidden) return;
+  if (!X.cur || X.cur.m != null || $('#xbar').hidden) return;
   const ws = book.querySelectorAll(`.w[data-k^="${X.cur.s}:${X.cur.a}:"]`);
   ws.forEach(e => e.classList.add('exhit'));
   if (scroll && ws[0]) ws[0].scrollIntoView({block: 'center', behavior: 'smooth'});
@@ -3480,6 +3525,9 @@ function xSurahByName(t) {
 /* "surah al-baqarah ayah 255" spoken in Arabic, or typed in any of the forms below */
 function xCommand(text) {
   const t = AR_DIGITS(text).trim();
+  const lw = t.toLowerCase(), a0 = normAr(t);
+  const mi = /tu?h?fa|tohfa/.test(lw) || /تحفه/.test(a0) ? 0 : /jaza?ri|jezer|cezer/.test(lw) || /جزري/.test(a0) ? 1 : -1;
+  if (mi >= 0 && t.split(/\s+/).length <= 4) { const n = +((t.match(/(\d{1,3})/) || [])[1] || 1); return {m: mi, v: Math.min(Math.max(n, 1), MUTUN[mi].all.length) - 1}; }
   let m = t.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/) || t.match(/^(\d{1,3})$/);
   if (m) { const su = +m[1], a = +(m[2] || 1); return Q.a[su - 1] && Q.a[su - 1][a - 1] !== undefined ? {s: su, a} : null; }
   m = t.match(/سور[ةه]\s+(.+?)(?:\s+(?:الآي[ةه]|آي[ةه]|اي[ةه]|الاي[ةه])\s*(\d{1,3}))?(?:\s|$)/);
@@ -3489,13 +3537,15 @@ function xCommand(text) {
   return null;
 }
 function xResults(list) {
-  $('#xRes').innerHTML = list.map(({s: su, a}) => `<button class="btn" data-xgo="${su}:${a}">${esc(xLabel(su, a))} · p.${Q.p[su - 1][a - 1]}<span class="ar" dir="rtl">${esc(Q.a[su - 1][a - 1].split(' ').slice(0, 5).join(' '))}…</span></button>`).join('');
+  $('#xRes').innerHTML = list.map(x => x.m != null
+    ? `<button class="btn" data-xgo="${xPk(x)}">${esc(xPlaceLabel(x))}<span class="ar" dir="rtl">${esc(MUTUN[x.m].all[x.v].t[0].split(' ').slice(0, 5).join(' '))}…</span></button>`
+    : `<button class="btn" data-xgo="${x.s}:${x.a}">${esc(xLabel(x.s, x.a))} · p.${Q.p[x.s - 1][x.a - 1]}<span class="ar" dir="rtl">${esc(Q.a[x.s - 1][x.a - 1].split(' ').slice(0, 5).join(' '))}…</span></button>`).join('');
 }
 function xFind(text) {
   if (!Q) return;
   X.pos = -1;
   const cmd = xCommand(text);
-  if (cmd) { xResults([]); xShow(cmd.s, cmd.a); return true; }
+  if (cmd) { xResults([]); xShow(cmd); return true; }
   const q = xWords(text);
   if (!q.length) { $('#xSub').textContent = 'Not found. Try a few more words.'; xResults([]); return false; }
   xBuild();
@@ -3503,11 +3553,11 @@ function xFind(text) {
   if (q.length >= 3) hits = xMatch(q).filter((h, i, arr) => h.v >= Math.max(1, arr[0].v - 0.5));
   else { hits = []; for (let j = 0; j + q.length <= X.W.length && hits.length < 30; j++) if (q.every((w, k) => X.W[j + k].n === w)) hits.push({j: j + q.length - 1, v: 1}); }
   const seen = new Set(), ay = [];
-  for (const h of hits) { const x = xAyahOf(h.j), k = x.s + ':' + x.a; if (!seen.has(k)) { seen.add(k); ay.push(x); } }
+  for (const h of hits) { const x = xAyahOf(h.j), k = xPk(x); if (!seen.has(k)) { seen.add(k); ay.push(x); } }
   if (!ay.length) { $('#xSub').textContent = 'Not found. Try a few more words.'; xResults([]); return false; }
-  X.pos = hits[0].j; xShow(ay[0].s, ay[0].a);
+  X.pos = hits[0].j; xShow(ay[0]);
   xResults(ay.length > 1 ? ay.slice(0, 8) : []);
-  if (ay.length > 1) $('#xSub').textContent = `${ay.length > 8 ? '8+' : ay.length} places match · showing ${xLabel(ay[0].s, ay[0].a)}`;
+  if (ay.length > 1) $('#xSub').textContent = `${ay.length > 8 ? '8+' : ay.length} places match · showing ${xPlaceLabel(ay[0])}`;
   return true;
 }
 /* listening: the last words heard move the page; a spoken "surah … ayah …" jumps straight there */
@@ -3516,7 +3566,7 @@ function xHeard(text) {
   if (Date.now() - X.t < 350) { X.later = setTimeout(() => xHeard(text), 360); return; }
   X.t = Date.now();
   const cmd = /سور[ةه]/.test(text) ? xCommand(text.slice(text.search(/سور[ةه]/))) : null;
-  if (cmd) { X.pos = -1; xShow(cmd.s, cmd.a); return; }
+  if (cmd) { X.pos = -1; xShow(cmd); return; }
   const q = xWords(text).slice(-10);
   if (q.length < 3) return;
   const c = xMatch(q);
@@ -3528,14 +3578,14 @@ function xHeard(text) {
   if (!sure) return;
   X.pos = top.j;
   const x = xAyahOf(top.j);
-  if (!X.cur || X.cur.s !== x.s || X.cur.a !== x.a) xShow(x.s, x.a, true);
+  if (!X.cur || xPk(X.cur) !== xPk(x)) xShow(x, true);
 }
 function xListen() {
   if (X.on) return xStop();
   if (inViewer) { $('#xSub').textContent = 'Listening needs your microphone. Open your audio copy of Mushaf Notebook.'; return; }
   if (!SRec) { $('#xSub').textContent = 'This browser cannot hear. Use Chrome or Edge.'; return; }
   xBuild();
-  X.on = true; X.finals = ''; X.pos = -1; $('#xDot').classList.add('on'); $('#xListen').textContent = '■ Stop'; $('#xSub').textContent = 'Listening… read or say the verse';
+  X.on = true; X.finals = ''; X.pos = -1; X.cur = null; $('#xHeard').textContent = ''; xResults([]); $('#xDot').classList.add('on'); $('#xListen').textContent = '■ Stop'; $('#xSub').textContent = 'Listening… read or say the verse';
   X.rec = srListen({
     isOn: () => X.on,
     onResult: (fin, interim) => {
@@ -4444,7 +4494,10 @@ $('#xClose').addEventListener('click', closeX);
 $('#xListen').addEventListener('click', xListen);
 $('#xGo').addEventListener('click', () => xFind($('#xIn').value));
 $('#xIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); xFind($('#xIn').value); } });
-$('#xRes').addEventListener('click', e => { const b = e.target.closest('[data-xgo]'); if (!b) return; const [su, a] = b.dataset.xgo.split(':').map(Number); X.pos = -1; xShow(su, a); });
+$('#xRes').addEventListener('click', e => { const b = e.target.closest('[data-xgo]'); if (!b) return; const g = b.dataset.xgo; X.pos = -1; if (g[0] === 'm') { const [m, v] = g.slice(1).split(':').map(Number); xShow({m, v}); } else { const [su, a] = g.split(':').map(Number); xShow(su, a); } });
+$('#xMutun').addEventListener('click', () => { if ($('#mtView').hidden) mtOpen(X.mtBook || 0); else mtHide(); });
+$('#mtBack').addEventListener('click', () => mtHide());
+document.querySelectorAll('#mtView [data-mt]').forEach(e => e.addEventListener('click', () => { mtRender(+e.dataset.mt); $('#mtView').scrollTop = 0; }));
 $('#rStart').addEventListener('click', () => startRecite(false));
 $('#rStop').addEventListener('click', stopRecite);
 $('#rClose').addEventListener('click', closeR);

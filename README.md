@@ -42,6 +42,8 @@ Signing out of the Academy brings back this choice.
 
 Tap **Find verse** in the toolbar. Type `2:255`, `Al-Kahf 10`, `yasin` or a few words of the ayah, or tap **Listen** and say it: read the beginning of the ayah, or say `سورة الكهف الآية ١٠`. The page opens with the ayah highlighted. While Listen is on, the page keeps following as the reading continues, ayah by ayah. Listening uses the browser's speech recognition (Chrome or Edge, with internet).
 
+Find also knows two tajweed poems: **Tuhfat al-Atfal** (al-Jamzuri, 61 lines) and **al-Muqaddimah al-Jazariyyah** (Ibn al-Jazari, 108 lines), texts from Arabic Wikisource. Say or type a line and the poem opens with that line highlighted, or type `tuhfa 12` or `الجزرية ٤٠` to open a line by its number. **📜 Mutun** opens the poems to read. For an exam: tap Listen, read the question's verse or line, tap Stop when you finish, then tap Listen again for the next question.
+
 ## Chat and lessons: two ways
 
 ### Direct (works straight away, no accounts)
