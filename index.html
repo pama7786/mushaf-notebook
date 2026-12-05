@@ -2910,7 +2910,7 @@ function practiceWord(k, idx) {
     else if (best && best.sc >= 0.85 && best.r !== target) { out.className = 'pres bad'; out.textContent = `You said ${best.r.text}, the reading of ${best.r.who}. Try ${target.text}.`; }
     else { out.className = 'pres bad'; out.textContent = `Not quite. I heard «${heard[0] || ''}». Listen and try again.`; }
   };
-  rec.onerror = ev => { got = true; out.className = 'pres bad'; out.textContent = ev.error === 'not-allowed' ? 'The microphone is blocked. Allow it for this page.' : ev.error === 'network' ? 'Checking needs an internet connection.' : "I didn't hear you. Try again."; };
+  rec.onerror = ev => { got = true; out.className = 'pres bad'; out.textContent = ev.error === 'no-speech' || ev.error === 'aborted' ? "I didn't hear you. Try again." : srErrText(ev.error); };
   rec.onend = () => { if (!got) { out.className = 'pres bad'; out.textContent = "I didn't hear anything. Try again."; } };
   try { rec.start(); } catch {}
 }
@@ -3232,6 +3232,56 @@ au.addEventListener('timeupdate', () => {
 
 /* ---------------- recite & check: speech recognition follows the recitation word by word ---------------- */
 const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+/* what to tell the person when listening fails */
+function srErrText(e) {
+  if (e === 'not-allowed' || e === 'service-not-allowed' || e === 'denied') return IS_ANDROID
+    ? 'The microphone is blocked. Tap the ⓘ or lock icon beside the web address → Permissions → Microphone → Allow, then press Listen again. Also check Android Settings → Apps → Chrome → Permissions → Microphone.'
+    : 'The microphone is blocked. Click the lock icon beside the web address, allow the Microphone, then try again.';
+  if (e === 'network') return IS_ANDROID
+    ? 'Listening needs the internet: Chrome turns your voice into words with Google. Check your connection, and make sure the Google app is installed, switched on and up to date.'
+    : 'Listening needs an internet connection.';
+  if (e === 'audio-capture') return 'No microphone could be used. Close other apps that use the microphone (calls, recorders), then try again.';
+  if (e === 'language-not-supported') return 'This device cannot recognise Arabic speech. On Android: Settings → Google → Voice / Speech → Languages → add Arabic.';
+  if (e === 'silent') return 'The microphone keeps stopping. Close other apps that use the microphone, then try again.';
+  return 'Listening stopped (' + e + '). Press Listen to try again.';
+}
+/* keeps listening until stopped. Android Chrome repeats words in continuous mode and ends after every pause,
+   so there it listens phrase by phrase and starts again after each one. onResult(finalText, interimText) */
+function srListen({onResult, onFail, isOn}) {
+  const langs = ['ar-SA', 'ar'];
+  let li = 0, rec = null, fail = '', quick = 0, began = 0, heard = false;
+  const start = () => {
+    fail = ''; heard = false; began = Date.now();
+    rec = new SRec(); rec.lang = langs[li]; rec.continuous = !IS_ANDROID; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = ev => {
+      let fin = '', interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) fin += ' ' + r[0].transcript; else interim += ' ' + r[0].transcript; }
+      heard = true; quick = 0;
+      onResult(fin.trim(), interim.trim());
+    };
+    rec.onerror = ev => {
+      const e = ev.error;
+      if (e === 'no-speech' || e === 'aborted') return;
+      if (e === 'language-not-supported' && li < langs.length - 1) { li++; return; }
+      fail = e;
+    };
+    rec.onend = () => {
+      if (!isOn()) return;
+      if (fail) return onFail(fail);
+      quick = !heard && Date.now() - began < 1200 ? quick + 1 : 0;
+      if (quick >= 6) return onFail('silent');
+      setTimeout(() => { if (isOn()) { try { start(); } catch { onFail('start'); } } }, IS_ANDROID ? 120 : 0);
+    };
+    rec.start();
+  };
+  const h = { stop() { if (rec) { rec.onend = null; rec.onresult = null; try { rec.stop(); } catch {} } } };
+  const go = () => { try { start(); } catch (e) { onFail('start'); } };
+  // a microphone already blocked for this site gives a clear message straight away
+  if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({name: 'microphone'}).then(p => { if (!isOn()) return; if (p.state === 'denied') onFail('denied'); else go(); }, go);
+  else go();
+  return h;
+}
 const R = { on: false, rec: null, seq: [], ptr: 0, pending: 0, flags: [], state: {}, start: '', media: null, stream: null, chunks: [], blobUrl: '', auto: false, interim: '', msg: '' };
 const myAu = new Audio();
 const normAr = w => String(w).replace(/[ؐ-ًؚ-ٟۖ-ۭ࣓-ࣿـ]/g, '').replace(/ٰ/g, 'ا')
@@ -3314,25 +3364,13 @@ function startRecite(only) {
   R.only = !!only;
   R.seq = buildSeq(s, a); if (R.only) R.seq = R.seq.filter(x => x.k.startsWith(`${s}:${a}:`));
   R.ptr = 0; R.pending = 0; R.flags = []; R.state = {}; R.on = true; R.start = `${s}:${a}`; R.interim = '';
-  const rec = new SRec(); rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-  rec.onresult = e => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = e.results[i][0].transcript;
-      if (e.results[i].isFinal) feed(t.trim().split(/\s+/)); else interim += t;
-    }
-    R.interim = interim; updR();
-  };
-  rec.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { R.on = false; R.msg = 'The microphone was blocked. Allow the microphone for this page, then press Start again.'; stopMedia(); }
-    else if (e.error === 'network') R.msg = 'Checking your recitation needs an internet connection.';
-    else if (e.error === 'language-not-supported') { R.on = false; R.msg = "This browser doesn't support Arabic speech recognition. Try Chrome."; }
-    updR();
-  };
-  rec.onend = () => { if (R.on) { try { rec.start(); } catch {} } };
-  R.rec = rec;
-  try { rec.start(); } catch {}
-  if (navigator.mediaDevices && window.MediaRecorder) {
+  R.rec = srListen({
+    isOn: () => R.on,
+    onResult: (fin, interim) => { if (fin) feed(fin.split(/\s+/)); R.interim = interim; updR(); },
+    onFail: e => { R.msg = srErrText(e).replace('press Listen', 'press Start').replace('Press Listen', 'Press Start'); stopRecite(); }
+  });
+  // Android lets only one thing use the microphone, so the recording for Review is made on computers only
+  if (!IS_ANDROID && navigator.mediaDevices && window.MediaRecorder) {
     navigator.mediaDevices.getUserMedia({audio: true}).then(st => {
       if (!R.on) { st.getTracks().forEach(t => t.stop()); return; }
       R.stream = st; R.chunks = [];
@@ -3498,24 +3536,19 @@ function xListen() {
   if (!SRec) { $('#xSub').textContent = 'This browser cannot hear. Use Chrome or Edge.'; return; }
   xBuild();
   X.on = true; X.finals = ''; X.pos = -1; $('#xDot').classList.add('on'); $('#xListen').textContent = '■ Stop'; $('#xSub').textContent = 'Listening… read or say the verse';
-  const start = () => {
-    const rec = new SRec(); rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1; X.rec = rec;
-    rec.onresult = ev => {
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) X.finals += ' ' + r[0].transcript; else interim += ' ' + r[0].transcript; }
-      X.finals = X.finals.split(/\s+/).slice(-40).join(' ');
+  X.rec = srListen({
+    isOn: () => X.on,
+    onResult: (fin, interim) => {
+      if (fin) X.finals = (X.finals + ' ' + fin).split(/\s+/).slice(-40).join(' ');
       const all = (X.finals + ' ' + interim).trim();
       $('#xHeard').textContent = all.split(/\s+/).slice(-12).join(' ');
       xHeard(all);
-    };
-    rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { X.err = 'The microphone is blocked. Allow it for this page.'; xStop(); } else if (ev.error === 'network') { X.err = 'Listening needs an internet connection.'; xStop(); } };
-    rec.onend = () => { if (X.on) { try { start(); } catch { xStop(); } } };
-    try { rec.start(); } catch { xStop(); }
-  };
-  start();
+    },
+    onFail: e => { X.err = srErrText(e); xStop(); }
+  });
 }
 function xStop() {
-  X.on = false; const r = X.rec; X.rec = null; if (r) { r.onend = null; try { r.stop(); } catch {} }
+  X.on = false; const r = X.rec; X.rec = null; if (r) r.stop();
   $('#xDot').classList.remove('on'); $('#xListen').textContent = '🎙 Listen';
   if (X.err) { $('#xSub').textContent = X.err; X.err = ''; }
 }
